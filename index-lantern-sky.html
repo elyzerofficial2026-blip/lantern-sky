@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Sky 2027</title>
+<meta name="claude:search" content="A New Year 2027 web page where you design a night sky and share its link. Friends release glowing lanterns with sealed messages that open with fireworks at midnight on January 1. Similar to a countdown wish wall or digital time capsule.">
+<meta name="description" content="Make your own night sky for New Year 2027. Friends release lanterns with sealed messages that open at midnight on January 1.">
+<meta property="og:title" content="Lantern Sky 2027">
+<meta property="og:description" content="Send me a lantern with a message. It stays sealed until midnight on January 1, 2027.">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M12 6h16l6 26q0 4-4 4H10q-4 0-4-4z' fill='%23ff9a3c'/%3E%3Cellipse cx='20' cy='33' rx='4' ry='2' fill='%23fff2a8'/%3E%3C/svg%3E">
+<style>
+:root{
+  --sky-top:#0b1030; --sky-bottom:#2a1f5c;
+  --ink:#f7f3ff; --ink-soft:#c9c2e8; --ink-faint:#8f88b8;
+  --panel:rgba(16,14,44,.78); --panel-strong:rgba(12,10,34,.94);
+  --line:rgba(255,255,255,.14); --gold:#ffd36b; --gold-deep:#f2a93b;
+  --accent:#ff8f5a; --danger:#ff7a8a; --ok:#7be3b0;
+  --radius:18px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --ink:#f7f3ff; --panel:rgba(16,14,44,.78); }
+}
+:root[data-theme="dark"]{ --ink:#f7f3ff; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color:var(--ink); background:var(--sky-top);
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bottom) 100%) fixed;
+  min-height:100vh; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--gold)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+.moon{position:fixed;top:9vh;right:10vw;width:74px;height:74px;border-radius:50%;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 38% 38%,#fffbe8,#f6e7b6 60%,#e8cf8a);box-shadow:0 0 50px 12px rgba(255,240,190,.28)}
+.moon.crescent{background:transparent;box-shadow:-14px 8px 0 0 #f6e7b6, -14px 8px 40px 6px rgba(255,240,190,.25)}
+.moon.none{display:none}
+.skyline{position:fixed;left:0;right:0;bottom:0;height:24vh;min-height:120px;z-index:2;pointer-events:none}
+.skyline svg{width:100%;height:100%;display:block}
+#lanterns{position:fixed;inset:0;z-index:3;pointer-events:none}
+.lantern{position:absolute;width:46px;height:60px;margin:-30px 0 0 -23px;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;
+  animation:bob 6s ease-in-out infinite; transition:transform .2s}
+.lantern svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px var(--glow,#ffb35c)) drop-shadow(0 0 22px var(--glow,#ffb35c))}
+.lantern:hover,.lantern:focus-visible{transform:scale(1.15);outline:none}
+.lantern .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;
+  color:var(--ink);background:rgba(0,0,0,.45);padding:2px 8px;border-radius:99px;opacity:0;transition:opacity .2s;margin-top:6px}
+.lantern:hover .tag,.lantern:focus-visible .tag{opacity:1}
+.lantern.rising{animation:rise 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+.lantern.opened svg{filter:drop-shadow(0 0 6px var(--glow)) brightness(.85)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes rise{from{top:110%;opacity:.2}to{opacity:1}}
+.sign2027{position:fixed;left:50%;bottom:calc(24vh - 6px);transform:translateX(-50%);z-index:2;pointer-events:none;
+  font-weight:900;font-size:clamp(44px,11vw,110px);letter-spacing:.06em;color:transparent;
+  -webkit-text-stroke:2px rgba(255,211,107,.85);text-shadow:0 0 18px rgba(255,190,90,.55);opacity:.55}
+.sign2027.off{display:none}
+
+main{position:relative;z-index:5;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(16px,env(safe-area-inset-left));}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;text-decoration:none;color:var(--ink);background:none;border:0;cursor:pointer;padding:0}
+.brand svg{width:26px;height:32px;filter:drop-shadow(0 0 8px #ffb35c)}
+.view{display:none;flex:1;padding:0 16px 40vh;max-width:640px;width:100%;margin:0 auto}
+.view.on{display:block}
+#sky.view{max-width:none;padding-bottom:0}
+.card{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:14px 0}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:24px 0 12px;font-weight:900}
+h1 .glow{color:var(--gold);text-shadow:0 0 24px rgba(255,200,90,.5)}
+h2{font-size:22px;margin:0 0 12px;font-weight:800}
+h3{font-size:15px;margin:18px 0 8px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+p{line-height:1.55;color:var(--ink-soft);margin:0 0 12px}
+.lead{font-size:18px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:13px 22px;font-weight:800;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#2b1600;box-shadow:0 6px 24px rgba(255,170,60,.35);text-decoration:none;font-size:16px}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.small{padding:8px 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input[type=text],textarea,select{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+select option{background:#16123a}
+.hint{font-size:13px;color:var(--ink-faint);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,211,107,.16);color:var(--gold)}
+.sw{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.4)}
+.chip svg{width:18px;height:22px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;margin:8px 0;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--gold)}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:800;letter-spacing:.12em;background:rgba(0,0,0,.3);border:1px dashed var(--gold);border-radius:12px;padding:12px 16px;text-align:center;color:var(--gold);word-break:break-all}
+.warn{border-left:4px solid var(--danger);padding:10px 14px;background:rgba(255,122,138,.1);border-radius:8px;color:var(--ink);font-size:14px}
+.notice{font-size:13px;color:var(--ink);background:rgba(123,227,176,.12);border:1px solid rgba(123,227,176,.35);border-radius:12px;padding:10px 14px;margin:10px 0}
+.err{color:var(--danger);font-size:14px;margin-top:8px;min-height:1em}
+
+/* Sky view overlay */
+.skyhead{position:relative;z-index:5;text-align:center;padding:4px 16px 0}
+.skyhead h1{font-size:clamp(26px,6vw,44px);margin:8px 0 4px}
+.count{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}
+.count div{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:66px;padding:8px 6px}
+.count b{display:block;font-size:26px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.count span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+.skybar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:calc(100% - 24px);max-width:560px}
+.pill{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.newyear{font-size:clamp(30px,8vw,60px);font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(255,200,90,.7);margin:10px 0}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,3,18,.6)}
+.modal.on{display:flex}
+.sheet{background:var(--panel-strong);border:1px solid var(--line);border-radius:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px;position:relative}
+.close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--ink-soft);line-height:1}
+.letter{background:linear-gradient(180deg,#fff8e8,#fbecc8);color:#3a2610;border-radius:14px;padding:22px;font-size:17px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;box-shadow:inset 0 0 0 1px rgba(120,70,0,.15)}
+.letter .from{display:block;margin-top:14px;font-weight:800;text-align:right;color:#8a4b00}
+.preview-lantern{display:flex;justify-content:center;margin:6px 0 10px}
+.preview-lantern svg{width:70px;height:92px;filter:drop-shadow(0 0 14px var(--glow)) drop-shadow(0 0 30px var(--glow))}
+.list{display:grid;gap:8px;margin-top:10px}
+.list button{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.list button svg{width:22px;height:28px;flex:none}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-120%);z-index:30;background:var(--panel-strong);border:1px solid var(--gold);color:var(--ink);padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;transition:transform .3s}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.steps{counter-reset:s;display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;color:var(--ink-soft);line-height:1.5}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,211,107,.16);color:var(--gold);font-weight:900;display:grid;place-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:480px){.card{padding:18px}.count div{min-width:58px}.count b{font-size:22px}.lantern{width:38px;height:50px;margin:-25px 0 0 -19px}}
+@media (prefers-reduced-motion: reduce){.lantern{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="moon" id="moon" aria-hidden="true"></div>
+<div class="sign2027" id="sign" aria-hidden="true">2027</div>
+<div class="skyline" id="skyline" aria-hidden="true"></div>
+<div id="lanterns"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <header class="top">
+    <button class="brand" id="homeLink" type="button" aria-label="Lantern Sky home">
+      <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M12 6h16l6 30q0 4-4 4H10q-4 0-4-4z" fill="#ff9a3c"/><ellipse cx="20" cy="40" rx="4" ry="2.5" fill="#fff2a8"/></svg>
+      Lantern Sky
+    </button>
+    <button class="btn ghost small" id="findBtn" type="button">Find a sky</button>
+  </header>
+
+  <!-- HOME -->
+  <section class="view" id="home">
+    <h1>Light up your sky for <span class="glow">2027</span></h1>
+    <p class="lead">Make your own night sky and share the link. Friends and family release a lantern with a message for you. Every lantern stays sealed until midnight on January 1, then they all open with fireworks.</p>
+    <div class="row" style="margin:20px 0">
+      <button class="btn" id="startBtn" type="button">Create my sky</button>
+      <button class="btn ghost" id="demoBtn" type="button" hidden>See a sample sky</button>
+    </div>
+    <div id="demoNote" class="notice" hidden>Preview mode: skies and lanterns are saved only in this browser until the page is connected to its Google Sheet.</div>
+    <div class="card">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>Design your sky: colors, skyline, moon, stars and fireworks. No sign-up needed.</li>
+        <li>Share your link. Anyone with it can release a lantern with a message of up to 1,000 characters.</li>
+        <li>Lanterns float in your sky, sealed, while the countdown runs.</li>
+        <li>At midnight on January 1, the fireworks start and only you can open the messages, using your private code.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- BUILDER -->
+  <section class="view" id="builder">
+    <h1 id="builderTitle">Design your sky</h1>
+    <p>Your sky changes behind this form as you pick. Tap Surprise me for a random one.</p>
+    <div class="card">
+      <label for="fName">Name on your sky</label>
+      <input type="text" id="fName" maxlength="30" placeholder="Elyzer's sky" autocomplete="off">
+      <div class="hint">Up to 30 characters. Visitors see this at the top.</div>
+
+      <h3>Sky colors</h3>
+      <div class="chips" id="cPalette"></div>
+      <div class="row" id="customColors" hidden style="margin-top:10px">
+        <label style="margin:0">Top <input type="color" id="fTop" value="#0b1030"></label>
+        <label style="margin:0">Bottom <input type="color" id="fBottom" value="#2a1f5c"></label>
+      </div>
+
+      <h3>Skyline</h3>
+      <div class="chips" id="cSkyline"></div>
+
+      <h3>Moon</h3>
+      <div class="chips" id="cMoon"></div>
+
+      <h3>Stars</h3>
+      <div class="chips" id="cStars"></div>
+
+      <h3>Fireworks at midnight</h3>
+      <div class="chips" id="cFw"></div>
+
+      <h3>Extras</h3>
+      <label class="switch"><input type="checkbox" id="fShooting" checked> Shooting stars</label>
+      <label class="switch"><input type="checkbox" id="fSign" checked> Glowing 2027 over the skyline</label>
+
+      <h3>When lanterns open</h3>
+      <select id="fTz" aria-label="Time zone for midnight"></select>
+      <div class="hint">Midnight on January 1, 2027 in this time zone. Friends see the countdown in their own time.</div>
+
+      <div class="row" style="margin-top:20px">
+        <button class="btn" id="saveBtn" type="button">Create my sky</button>
+        <button class="btn ghost" id="randomBtn" type="button">Surprise me</button>
+      </div>
+      <div class="err" id="builderErr" role="alert"></div>
+    </div>
+  </section>
+
+  <!-- CREATED -->
+  <section class="view" id="created">
+    <h1>Your sky is ready</h1>
+    <div class="card">
+      <h2>Share this link</h2>
+      <div class="codebox" id="shareCode"></div>
+      <p class="hint" id="shareLink" style="word-break:break-all;text-align:center;margin-top:8px"></p>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button class="btn small" id="copyLink" type="button">Copy link</button>
+        <button class="btn ghost small" id="nativeShare" type="button">Share</button>
+        <a class="btn ghost small" id="waShare" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost small" id="fbShare" target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Your private code</h2>
+      <div class="codebox" id="ownerKey"></div>
+      <p class="warn" style="margin-top:12px">Keep this code safe and don't share it. It's the only way to open your lanterns on another phone or computer, and it can't be recovered if you lose it.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn small" id="copyKey" type="button">Copy private code</button>
+        <button class="btn ghost small" id="cardPng" type="button">Save code card (image)</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" id="goMySky" type="button">Go to my sky</button></div>
+  </section>
+
+  <!-- SKY -->
+  <section class="view" id="sky">
+    <div class="skyhead">
+      <span class="pill" id="skyCount">0 lanterns</span>
+      <h1 id="skyName">A sky</h1>
+      <div id="beforeBox">
+        <p style="margin:0">Lanterns open at midnight on January 1, 2027</p>
+        <div class="count" role="timer" aria-live="off">
+          <div><b id="cd">0</b><span>days</span></div>
+          <div><b id="ch">0</b><span>hours</span></div>
+          <div><b id="cm">0</b><span>mins</span></div>
+          <div><b id="cs">0</b><span>secs</span></div>
+        </div>
+      </div>
+      <div id="afterBox" hidden>
+        <div class="newyear">Happy New Year 2027!</div>
+        <p id="afterText" style="margin:0"></p>
+      </div>
+    </div>
+    <div class="skybar">
+      <button class="btn" id="sendBtn" type="button">Send a lantern</button>
+      <button class="btn ghost" id="ownerBtn" type="button">This is my sky</button>
+      <button class="btn ghost" id="shareSkyBtn" type="button" hidden>Share</button>
+      <button class="btn ghost" id="editBtn" type="button" hidden>Edit sky</button>
+      <button class="btn ghost" id="listBtn" type="button" hidden>All messages</button>
+      <button class="btn ghost small" id="previewMidnight" type="button" hidden>Preview midnight</button>
+    </div>
+  </section>
+</main>
+
+<!-- Modals -->
+<div class="modal" id="mSend" role="dialog" aria-modal="true" aria-labelledby="mSendT">
+  <div class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2 id="mSendT">Release a lantern</h2>
+    <div class="preview-lantern" id="sendPreview"></div>
+    <label for="sFrom">Your name</label>
+    <input type="text" id="sFrom" maxlength="40" placeholder="Tita Baby" autocomplete="name">
+    <h3>Lantern color</h3>
+    <div class="chips" id="cLColor"></div>
+    <h3>Shape</h3>
+    <div class="chips" id="cLShape"></div>
+    <label for="sMsg">Your message</label>
+    <textarea id="sMsg" maxlength="1000" placeholder="Write your wish, memory or message for the new year..."></textarea>
+    <div class="hint"><span id="sLeft">1000</span> characters left. It stays sealed until midnight, and only the sky's owner can read it.</div>
+    <input type="text" id="sWeb" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="sGo" type="button">Release my lantern</button>
+    </div>
+    <div class="err" id="sendErr" role="alert"></div>
+  </div>
+</div>
+
+<div class="modal" id="mOwner" role="dialog" aria-modal="true" aria-labelledby="mOwnerT">
+  <div class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2 id="mOwnerT">Open your sky</h2>
+    <p>Enter the private code you got when you made this sky.</p>
+    <input type="text" id="oKey" placeholder="XXXX-XXXX-XX" autocomplete="off" autocapitalize="characters">
+    <div class="row" style="margin-top:14px"><button class="btn" id="oGo" type="button">Continue</button></div>
+    <div class="err" id="ownerErr" role="alert"></div>
+  </div>
+</div>
+
+<div class="modal" id="mFind" role="dialog" aria-modal="true" aria-labelledby="mFindT">
+  <div class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2 id="mFindT">Find a sky</h2>
+    <label for="fCode">Sky code or link</label>
+    <input type="text" id="fCode" placeholder="e.g. K7Q2XM" autocomplete="off" autocapitalize="characters">
+    <div class="row" style="margin-top:14px"><button class="btn" id="fGo" type="button">Go</button></div>
+    <div class="err" id="findErr" role="alert"></div>
+  </div>
+</div>
+
+<div class="modal" id="mLantern" role="dialog" aria-modal="true" aria-labelledby="mLanternT">
+  <div class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div class="preview-lantern" id="lPreview"></div>
+    <h2 id="mLanternT" style="text-align:center"></h2>
+    <div id="lBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="mList" role="dialog" aria-modal="true" aria-labelledby="mListT">
+  <div class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2 id="mListT">All your lanterns</h2>
+    <div class="list" id="listBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== Settings ===== */
+// After you deploy Code.gs as a web app, paste its URL here (it ends in /exec).
+const API_URL = "https://script.google.com/macros/s/AKfycbwRQizbfnUyA_-U73lPH9N-93KZSxwzFKaFnzgUV2debXDaiPT0dJss8BYHLwnbzA8TAA/exec";
+const DEMO = !/^https:\/\//.test(API_URL);
+const MAX_LANTERNS = 300;
+
+/* ===== Options ===== */
+const PALETTES = {
+  midnight:{label:"Midnight", top:"#0b1030", bottom:"#2a1f5c"},
+  dusk:{label:"Dusk", top:"#1a1340", bottom:"#a2456b"},
+  aurora:{label:"Aurora", top:"#06142b", bottom:"#0f6b62"},
+  ocean:{label:"Deep ocean", top:"#03122b", bottom:"#1d4f8f"},
+  ember:{label:"Ember", top:"#140a1e", bottom:"#7a3218"},
+  custom:{label:"My colors"}
+};
+const SKYLINES = {city:"City", mountains:"Mountains", sea:"Sea", hills:"Rice hills", none:"None"};
+const MOONS = {full:"Full moon", crescent:"Crescent", none:"No moon"};
+const STARS = {few:"A few", many:"Lots", galaxy:"Milky Way"};
+const FIREWORKS = {
+  gold:{label:"Gold", colors:["#ffd36b","#ffb347","#fff1c1"]},
+  rainbow:{label:"Rainbow", colors:["#ff5e7e","#ffd36b","#7be3b0","#6bc6ff","#b78bff"]},
+  rose:{label:"Rose", colors:["#ff8fb1","#ffc2d4","#ff5e7e"]},
+  ice:{label:"Ice", colors:["#bfe8ff","#6bc6ff","#ffffff"]}
+};
+const LCOLORS = {
+  amber:{label:"Amber", a:"#ffb347", b:"#ff7b29"},
+  red:{label:"Red", a:"#ff6b5e", b:"#c9192e"},
+  gold:{label:"Gold", a:"#ffe38a", b:"#f2a93b"},
+  pink:{label:"Pink", a:"#ffb3cf", b:"#ff5e94"},
+  teal:{label:"Teal", a:"#8ff0dc", b:"#1fb39a"},
+  violet:{label:"Violet", a:"#cdb4ff", b:"#8457e6"},
+  white:{label:"White", a:"#ffffff", b:"#ffe9c4"}
+};
+const LSHAPES = {classic:"Classic", round:"Round", star:"Star", heart:"Heart"};
+const TZS = [
+  ["Asia/Manila","Philippines (Manila)"],["Asia/Singapore","Singapore"],["Asia/Hong_Kong","Hong Kong"],["Asia/Tokyo","Japan"],
+  ["Asia/Seoul","South Korea"],["Asia/Dubai","Dubai"],["Asia/Riyadh","Saudi Arabia"],["Australia/Sydney","Sydney"],
+  ["Europe/London","London"],["Europe/Rome","Italy"],["America/New_York","New York"],["America/Chicago","Chicago"],
+  ["America/Los_Angeles","Los Angeles"],["Pacific/Honolulu","Hawaii"]
+];
+
+/* ===== Helpers ===== */
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = o => { const k = Object.keys(o); return k[Math.floor(Math.random()*k.length)]; };
+function seeded(str){ let h=2166136261; for(const c of String(str)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return () => { h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%100000)/100000; }; }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),2400); }
+function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ window.__mem=window.__mem||{}; if(v===undefined) return window.__mem[k]||null; window.__mem[k]=v; } }
+function tzOffsetMin(date,tz){
+  const p=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(date);
+  const g=t=>+p.find(x=>x.type===t).value;
+  return (Date.UTC(g("year"),g("month")-1,g("day"),g("hour")%24,g("minute"),g("second"))-date.getTime())/60000;
+}
+function midnightIn(tz){
+  const target=Date.UTC(2027,0,1,0,0,0); let t=target;
+  for(let i=0;i<3;i++) t=target-tzOffsetMin(new Date(t),tz)*60000;
+  return t;
+}
+function skyLink(code){ return location.origin + location.pathname + "?s=" + code; }
+function normCode(s){ s=String(s||"").trim(); const m=s.match(/[?&]s=([A-Za-z0-9]+)/); return (m?m[1]:s).toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function normKey(s){ return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+
+/* ===== Lantern drawing ===== */
+function lanternSVG(shape,color,id){
+  const c=LCOLORS[color]||LCOLORS.amber, g="g"+(id||Math.random().toString(36).slice(2));
+  let body;
+  if(shape==="round") body=`<ellipse cx="20" cy="22" rx="15" ry="17" fill="url(#${g})"/><rect x="14" y="3" width="12" height="3" rx="1.5" fill="${c.b}"/><path d="M8 22h24" stroke="${c.b}" stroke-opacity=".35"/>`;
+  else if(shape==="star") body=`<path d="M20 3l5 11 12 1.5-9 8 2.5 12L20 29.5 9.5 35.5 12 23.5l-9-8L15 14z" fill="url(#${g})"/>`;
+  else if(shape==="heart") body=`<path d="M20 36C8 27 3 20 3 13.5 3 8 7 4 12 4c3.5 0 6.3 2 8 5 1.7-3 4.5-5 8-5 5 0 9 4 9 9.5C37 20 32 27 20 36z" fill="url(#${g})"/>`;
+  else body=`<path d="M11 4h18l6 28q0 4-4 4H9q-4 0-4-4z" fill="url(#${g})"/><path d="M14 4l-2 32M26 4l2 32M20 4v32" stroke="${c.b}" stroke-opacity=".3" stroke-width="1"/><rect x="10" y="2" width="20" height="3" rx="1.5" fill="${c.b}"/>`;
+  return `<svg viewBox="0 0 40 48" aria-hidden="true"><defs><radialGradient id="${g}" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></radialGradient></defs>${body}<ellipse cx="20" cy="41" rx="3.5" ry="2.4" fill="#fff4b0"><animate attributeName="ry" values="2.4;3.2;2.4" dur="1.4s" repeatCount="indefinite"/></ellipse></svg>`;
+}
+
+/* ===== Skylines ===== */
+function skylineSVG(kind){
+  const f="#05061a", f2="#0b0d2a";
+  if(kind==="none") return "";
+  if(kind==="mountains") return `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200V120l120-70 90 50 140-90 130 100 100-60 150 90 120-70 140 80 110-50 100 40v100z" fill="${f2}"/><path d="M0 200v-40l160-50 140 60 160-70 170 70 150-50 180 60 140-40 100 30v30z" fill="${f}"/></svg>`;
+  if(kind==="sea") return `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 120h1200v80H0z" fill="#081233"/><g fill="none" stroke="#ffd36b" stroke-opacity=".25" stroke-width="2"><path d="M520 135h160M560 150h80M500 165h200M570 180h60"/></g><path d="M0 120q150-12 300 0t300 0 300 0 300 0" fill="none" stroke="#2a3d7a" stroke-width="2"/><path d="M60 120l30-30 20 30zM1050 120l40-50 30 50z" fill="${f}"/></svg>`;
+  if(kind==="hills") return `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 200V110q150-60 300-10t300-20 300 10 300-30v140z" fill="${f2}"/><path d="M0 200v-60q200-40 400 0t400-10 400 10v60z" fill="${f}"/><g stroke="#1b2350" stroke-width="2" fill="none"><path d="M0 165q300-25 600 0t600 0M0 182q300-20 600 0t600 0"/></g><path d="M880 120v-26l14-12 14 12v26z" fill="${f}"/><rect x="890" y="100" width="7" height="8" fill="#ffd36b" opacity=".8"/></svg>`;
+  // city
+  let s="", x=0, r=seeded("city");
+  while(x<1200){ const w=30+r()*55, h=50+r()*120; s+=`<rect x="${x.toFixed(0)}" y="${(200-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${r()>.5?f:f2}"/>`;
+    for(let wy=200-h+10; wy<190; wy+=16) for(let wx=x+6; wx<x+w-8; wx+=12) if(r()>.72) s+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="5" height="7" fill="#ffd36b" opacity="${(.35+r()*.5).toFixed(2)}"/>`;
+    x+=w+2; }
+  return `<svg viewBox="0 0 1200 200" preserveAspectRatio="none">${s}</svg>`;
+}
+
+/* ===== Background: stars, shooting stars, fireworks ===== */
+const bg=$("bg"), bx=bg.getContext("2d"), fx=$("fx"), fxx=fx.getContext("2d");
+let stars=[], shoot=null, particles=[], scene={stars:"many",shooting:true,fw:"gold"}, fwAuto=0;
+function resize(){ const d=Math.min(devicePixelRatio||1,2); for(const c of [bg,fx]){ c.width=innerWidth*d; c.height=innerHeight*d; c.getContext("2d").setTransform(d,0,0,d,0,0);} makeStars(); }
+function makeStars(){ const n={few:70,many:180,galaxy:320}[scene.stars]||180; stars=[];
+  for(let i=0;i<n;i++){ let x=Math.random()*innerWidth, y=Math.random()*innerHeight*.8;
+    if(scene.stars==="galaxy" && i%2){ const t=Math.random(); x=t*innerWidth; y=innerHeight*(.15+.45*t)+rnd(-60,60); }
+    stars.push({x,y,r:rnd(.4,1.6),p:Math.random()*6,s:rnd(.5,2)}); } }
+function burst(x,y,big){ const cols=(FIREWORKS[scene.fw]||FIREWORKS.gold).colors, n=big?110:60, sp=big?5.2:3.6;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=Math.random()*sp; particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:cols[i%cols.length],d:rnd(.008,.016)}); } }
+function launch(){ burst(rnd(innerWidth*.15,innerWidth*.85), rnd(innerHeight*.12,innerHeight*.45), Math.random()>.5); }
+let last=0;
+function frame(t){
+  const dt=Math.min(50,t-last)||16; last=t;
+  bx.clearRect(0,0,innerWidth,innerHeight);
+  for(const s of stars){ const a=.45+.55*Math.sin(t/1000*s.s+s.p); bx.globalAlpha=Math.max(.1,a); bx.fillStyle="#fff"; bx.beginPath(); bx.arc(s.x,s.y,s.r,0,7); bx.fill(); }
+  bx.globalAlpha=1;
+  if(scene.shooting){ if(!shoot && Math.random()<.004) shoot={x:rnd(0,innerWidth*.7),y:rnd(0,innerHeight*.35),l:0};
+    if(shoot){ shoot.l+=dt*.9; const x=shoot.x+shoot.l, y=shoot.y+shoot.l*.45; const g=bx.createLinearGradient(x-90,y-40,x,y); g.addColorStop(0,"rgba(255,255,255,0)"); g.addColorStop(1,"rgba(255,255,255,.9)");
+      bx.strokeStyle=g; bx.lineWidth=2; bx.beginPath(); bx.moveTo(x-90,y-40); bx.lineTo(x,y); bx.stroke(); if(shoot.l>innerWidth*.5) shoot=null; } }
+  fxx.clearRect(0,0,innerWidth,innerHeight);
+  if(fwAuto>t && Math.random()<.06) launch();
+  for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=.035; p.vx*=.985; p.vy*=.985; p.life-=p.d;
+    if(p.life<=0){ particles.splice(i,1); continue; } fxx.globalAlpha=p.life; fxx.fillStyle=p.c; fxx.beginPath(); fxx.arc(p.x,p.y,1.8,0,7); fxx.fill(); }
+  fxx.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+addEventListener("resize",resize);
+
+function applyScene(cfg){
+  const pal=cfg.palette==="custom"?{top:cfg.top,bottom:cfg.bottom}:(PALETTES[cfg.palette]||PALETTES.midnight);
+  document.documentElement.style.setProperty("--sky-top",pal.top); document.documentElement.style.setProperty("--sky-bottom",pal.bottom);
+  $("moon").className="moon "+(cfg.moon||"full");
+  $("skyline").innerHTML=skylineSVG(cfg.skyline||"city");
+  $("sign").classList.toggle("off",!cfg.sign);
+  const restar=scene.stars!==cfg.stars; scene={stars:cfg.stars||"many",shooting:!!cfg.shooting,fw:cfg.fw||"gold"}; if(restar) makeStars();
+}
+
+/* ===== API (live Google Sheet, or this-browser preview) ===== */
+async function api(action,data={}){
+  if(DEMO) return demoApi(action,data);
+  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,...data})});
+  if(!res.ok) throw new Error("network");
+  return res.json();
+}
+function demoDb(){ let db=store("ls-demo"); if(!db){ db={skies:{},lanterns:{}}; seedDemo(db); store("ls-demo",db);} return db; }
+function seedDemo(db){
+  db.skies.DEMO27={code:"DEMO27",key:"DEMODEMO27",name:"Sample sky",config:{name:"Sample sky",palette:"dusk",skyline:"hills",moon:"crescent",stars:"galaxy",fw:"rainbow",shooting:true,sign:true,tz:"Asia/Manila"},unlockAt:midnightIn("Asia/Manila")};
+  const s=[["Mama","gold","classic","Happy New Year, anak! Thank you for always looking after the family. Eat well and rest too."],["Cyril","teal","star","Here's to Pibbo and SparkCubs taking off in 2027. Let's go!"],["Charmaine","pink","heart","Wishing you a calm, healthy and happy year ahead."],["Tito Ben","red","round","More blessings and more trips home to Aparri this year!"]];
+  db.lanterns.DEMO27=s.map((v,i)=>({id:"d"+i,from:v[0],color:v[1],shape:v[2],message:v[3],created:Date.now()-i*36e5}));
+}
+function demoApi(action,d){
+  const db=demoDb(), now=Date.now(), meta=l=>({id:l.id,from:l.from,color:l.color,shape:l.shape,created:l.created});
+  const sky=db.skies[d.code];
+  const ownerOk=()=>sky && normKey(d.key)===sky.key;
+  switch(action){
+    case "create":{ const code=makeCode(6), key=makeCode(10); db.skies[code]={code,key,name:d.config.name,config:d.config,unlockAt:d.unlockAt}; db.lanterns[code]=[]; store("ls-demo",db); return {ok:true,code,key:fmtKey(key)}; }
+    case "get": if(!sky) return {ok:false,error:"notfound"}; return {ok:true,sky:{code:sky.code,name:sky.name,config:sky.config,unlockAt:sky.unlockAt},lanterns:(db.lanterns[d.code]||[]).map(meta),now};
+    case "add":{ if(!sky) return {ok:false,error:"notfound"}; const list=db.lanterns[d.code]; if(list.length>=MAX_LANTERNS) return {ok:false,error:"full"};
+      const l={id:makeCode(8),from:d.from,color:d.color,shape:d.shape,message:d.message,created:now}; list.push(l); store("ls-demo",db); return {ok:true,lantern:meta(l)}; }
+    case "verify": return {ok:ownerOk()};
+    case "open": if(!ownerOk()) return {ok:false,error:"badkey"}; if(now<sky.unlockAt && !window.__previewMidnight) return {ok:false,error:"sealed",unlockAt:sky.unlockAt}; return {ok:true,lanterns:db.lanterns[d.code]};
+    case "update": if(!ownerOk()) return {ok:false,error:"badkey"}; sky.config=d.config; sky.name=d.config.name; if(now<sky.unlockAt) sky.unlockAt=d.unlockAt; store("ls-demo",db); return {ok:true};
+  }
+  return {ok:false,error:"unknown"};
+}
+function makeCode(n){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; const a=new Uint32Array(n); crypto.getRandomValues(a); return [...a].map(v=>A[v%A.length]).join(""); }
+function fmtKey(k){ return k.replace(/^(.{4})(.{4})(.*)$/,"$1-$2-$3"); }
+
+/* ===== Chips ===== */
+function chips(el,opts,val,onPick,render){
+  const box=$(el); box.innerHTML="";
+  for(const [k,v] of Object.entries(opts)){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.dataset.v=k; b.setAttribute("aria-pressed",k===val);
+    b.innerHTML=render?render(k,v):""; b.append(typeof v==="string"?v:v.label);
+    b.onclick=()=>{ box.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); onPick(k); }; box.append(b); }
+}
+
+/* ===== Builder ===== */
+let cfg=null, editing=null;
+function defaultCfg(){ return {name:"",palette:"midnight",top:"#0b1030",bottom:"#2a1f5c",skyline:"city",moon:"full",stars:"many",fw:"gold",shooting:true,sign:true,tz:guessTz()}; }
+function guessTz(){ const z=Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Manila"; return z; }
+function renderBuilder(){
+  $("fName").value=cfg.name;
+  chips("cPalette",PALETTES,cfg.palette,k=>{cfg.palette=k; $("customColors").hidden=k!=="custom"; applyScene(cfg);},(k,v)=>k==="custom"?`<span class="sw" style="background:conic-gradient(#f66,#fd6,#6f9,#6cf,#c8f,#f66)"></span>`:`<span class="sw" style="background:linear-gradient(${v.top},${v.bottom})"></span>`);
+  $("customColors").hidden=cfg.palette!=="custom"; $("fTop").value=cfg.top; $("fBottom").value=cfg.bottom;
+  chips("cSkyline",SKYLINES,cfg.skyline,k=>{cfg.skyline=k;applyScene(cfg);});
+  chips("cMoon",MOONS,cfg.moon,k=>{cfg.moon=k;applyScene(cfg);});
+  chips("cStars",STARS,cfg.stars,k=>{cfg.stars=k;applyScene(cfg);});
+  chips("cFw",FIREWORKS,cfg.fw,k=>{cfg.fw=k;applyScene(cfg);burst(innerWidth/2,innerHeight*.3,true);},(k,v)=>`<span class="sw" style="background:linear-gradient(90deg,${v.colors.join(",")})"></span>`);
+  $("fShooting").checked=cfg.shooting; $("fSign").checked=cfg.sign;
+  const sel=$("fTz"); sel.innerHTML=""; const list=TZS.slice(); if(!list.some(t=>t[0]===cfg.tz)) list.unshift([cfg.tz,cfg.tz.replace(/_/g," ")]);
+  for(const [z,l] of list){ const o=document.createElement("option"); o.value=z; o.textContent=l; sel.append(o); } sel.value=cfg.tz;
+  applyScene(cfg);
+}
+$("fName").oninput=e=>cfg.name=e.target.value;
+$("fTop").oninput=e=>{cfg.top=e.target.value;applyScene(cfg);};
+$("fBottom").oninput=e=>{cfg.bottom=e.target.value;applyScene(cfg);};
+$("fShooting").onchange=e=>{cfg.shooting=e.target.checked;applyScene(cfg);};
+$("fSign").onchange=e=>{cfg.sign=e.target.checked;applyScene(cfg);};
+$("fTz").onchange=e=>cfg.tz=e.target.value;
+$("randomBtn").onclick=()=>{ Object.assign(cfg,{palette:pick(PALETTES),skyline:pick(SKYLINES),moon:pick(MOONS),stars:pick(STARS),fw:pick(FIREWORKS),shooting:Math.random()>.3,sign:Math.random()>.3});
+  if(cfg.palette==="custom"){ cfg.top="#"+Math.floor(rnd(0,0x30)).toString(16).padStart(2,"0")+"10"+"3a"; cfg.bottom="#"+["7a2f6b","1f6f8b","8b4a1f","3c2a8f"][Math.floor(rnd(0,4))]; }
+  renderBuilder(); burst(innerWidth/2,innerHeight*.3,true); };
+$("saveBtn").onclick=async()=>{
+  const err=$("builderErr"); err.textContent="";
+  cfg.name=cfg.name.trim(); if(!cfg.name){ err.textContent="Give your sky a name first."; $("fName").focus(); return; }
+  const btn=$("saveBtn"); btn.disabled=true;
+  try{
+    const unlockAt=midnightIn(cfg.tz);
+    if(editing){ const r=await api("update",{code:editing.code,key:editing.key,config:cfg,unlockAt}); if(!r.ok) throw new Error(r.error); toast("Your sky is updated"); go("?s="+editing.code); }
+    else { const r=await api("create",{config:cfg,unlockAt}); if(!r.ok) throw new Error(r.error);
+      const mine=store("ls-mine")||{}; mine[r.code]=r.key; store("ls-mine",mine); showCreated(r.code,r.key,cfg.name); }
+  }catch(e){ err.textContent="Something went wrong saving your sky. Please check your connection and try again."; }
+  btn.disabled=false;
+};
+
+/* ===== Created ===== */
+let createdCode=null;
+function showCreated(code,key,name){
+  createdCode=code; show("created");
+  const link=skyLink(code), msg=`Send me a lantern with a message for 2027! It stays sealed until midnight on New Year's Day: ${link}`;
+  $("shareCode").textContent=code; $("shareLink").textContent=link; $("ownerKey").textContent=key;
+  $("waShare").href="https://wa.me/?text="+encodeURIComponent(msg);
+  $("fbShare").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link);
+  $("copyLink").onclick=()=>copy(link,"Link copied");
+  $("copyKey").onclick=()=>copy(key,"Private code copied");
+  $("nativeShare").hidden=!navigator.share; $("nativeShare").onclick=()=>navigator.share({title:"Lantern Sky 2027",text:msg,url:link}).catch(()=>{});
+  $("cardPng").onclick=()=>codeCard(code,key,name,link);
+  $("goMySky").onclick=()=>go("?s="+code);
+  burst(innerWidth/2,innerHeight*.3,true);
+}
+function copy(t,m){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m)).catch(()=>{ prompt("Copy this:",t); }); }
+function codeCard(code,key,name,link){
+  const c=document.createElement("canvas"); c.width=1080; c.height=1350; const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,1350); g.addColorStop(0,getComputedStyle(document.documentElement).getPropertyValue("--sky-top")); g.addColorStop(1,getComputedStyle(document.documentElement).getPropertyValue("--sky-bottom"));
+  x.fillStyle=g; x.fillRect(0,0,1080,1350);
+  for(let i=0;i<160;i++){ x.globalAlpha=Math.random(); x.fillStyle="#fff"; x.beginPath(); x.arc(Math.random()*1080,Math.random()*1350,Math.random()*2.2,0,7); x.fill(); }
+  x.globalAlpha=1; x.textAlign="center"; x.fillStyle="#ffd36b"; x.font="900 120px Nunito, sans-serif"; x.fillText("2027",540,240);
+  x.fillStyle="#fff"; x.font="800 56px Nunito, sans-serif"; x.fillText(name.slice(0,30),540,340);
+  x.font="600 34px Nunito, sans-serif"; x.fillStyle="#c9c2e8"; x.fillText("Sky code (share this)",540,520);
+  x.fillStyle="#ffd36b"; x.font="800 96px monospace"; x.fillText(code,540,630);
+  x.fillStyle="#c9c2e8"; x.font="500 28px Nunito, sans-serif"; x.fillText(link.replace(/^https?:\/\//,"").slice(0,60),540,690);
+  x.fillStyle="rgba(255,122,138,.18)"; x.fillRect(120,820,840,300); x.strokeStyle="#ff7a8a"; x.lineWidth=4; x.strokeRect(120,820,840,300);
+  x.fillStyle="#fff"; x.font="700 34px Nunito, sans-serif"; x.fillText("Private code (keep secret)",540,900);
+  x.fillStyle="#ffffff"; x.font="800 72px monospace"; x.fillText(key,540,1000);
+  x.fillStyle="#c9c2e8"; x.font="500 26px Nunito, sans-serif"; x.fillText("You need it to open your lanterns on another device.",540,1070);
+  x.fillStyle="#8f88b8"; x.font="600 28px Nunito, sans-serif"; x.fillText("Lantern Sky",540,1270);
+  const a=document.createElement("a"); a.download="lantern-sky-"+code+".png"; a.href=c.toDataURL("image/png"); a.click();
+}
+
+/* ===== Sky page ===== */
+let sky=null, lanterns=[], opened=null, timer=null, serverSkew=0, celebrated=false;
+const ownerKeyFor=code=>(store("ls-mine")||{})[code]||null;
+async function loadSky(code){
+  show("sky"); $("skyName").textContent="Loading..."; $("lanterns").innerHTML="";
+  let r; try{ r=await api("get",{code}); }catch(e){ $("skyName").textContent="We couldn't load this sky. Please refresh."; return; }
+  if(!r.ok){ $("skyName").textContent="We couldn't find that sky."; $("sendBtn").hidden=true; $("ownerBtn").hidden=true; return; }
+  sky=r.sky; lanterns=r.lanterns||[]; opened=null; celebrated=false; serverSkew=(r.now||Date.now())-Date.now();
+  applyScene(sky.config); $("skyName").textContent=sky.name; document.title=sky.name+" · Lantern Sky 2027";
+  $("sendBtn").hidden=false; drawLanterns(); refreshOwnerUi(); tick(); clearInterval(timer); timer=setInterval(tick,1000);
+}
+function isOwner(){ return !!(sky && ownerKeyFor(sky.code)); }
+function isOpen(){ return window.__previewMidnight || (Date.now()+serverSkew)>=sky.unlockAt; }
+function refreshOwnerUi(){
+  const own=isOwner();
+  $("ownerBtn").hidden=own; $("editBtn").hidden=!own || isOpen(); $("shareSkyBtn").hidden=!own; $("listBtn").hidden=!(own && isOpen());
+  $("previewMidnight").hidden=!(DEMO && own && !isOpen());
+  $("skyCount").textContent=lanterns.length+(lanterns.length===1?" lantern":" lanterns");
+}
+function drawLanterns(){
+  const box=$("lanterns"); box.innerHTML="";
+  lanterns.forEach(l=>box.append(lanternEl(l,false)));
+}
+function lanternEl(l,rising){
+  const r=seeded(l.id), b=document.createElement("button");
+  b.type="button"; b.className="lantern"+(rising?" rising":""); b.style.left=(6+r()*88)+"%"; b.style.top=(30+r()*38)+"%";
+  b.style.animationDelay=rising?"0s":(-r()*6)+"s"; b.style.setProperty("--glow",(LCOLORS[l.color]||LCOLORS.amber).a);
+  b.innerHTML=lanternSVG(l.shape,l.color,l.id)+`<span class="tag"></span>`; b.querySelector(".tag").textContent="From "+l.from;
+  b.dataset.id=l.id; b.setAttribute("aria-label","Lantern from "+l.from); b.onclick=()=>openLantern(l);
+  if(rising) b.addEventListener("animationend",()=>{ b.classList.remove("rising"); b.style.animationDelay="0s"; },{once:true});
+  return b;
+}
+function tick(){
+  if(!sky) return;
+  const left=Math.max(0,sky.unlockAt-(Date.now()+serverSkew));
+  if(isOpen()){
+    $("beforeBox").hidden=true; $("afterBox").hidden=false;
+    $("afterText").textContent=isOwner()?"Your lanterns are open. Tap any lantern to read its message.":"The lanterns are open. Only the owner of this sky can read them.";
+    if(!celebrated){ celebrated=true; fwAuto=performance.now()+45000; for(let i=0;i<5;i++) setTimeout(launch,i*300); refreshOwnerUi(); }
+    else if(Math.random()<.04) launch();
+    return;
+  }
+  $("beforeBox").hidden=false; $("afterBox").hidden=true;
+  const s=Math.floor(left/1000); $("cd").textContent=Math.floor(s/86400); $("ch").textContent=Math.floor(s%86400/3600); $("cm").textContent=Math.floor(s%3600/60); $("cs").textContent=s%60;
+}
+async function ensureOpened(){
+  if(opened) return opened;
+  const r=await api("open",{code:sky.code,key:ownerKeyFor(sky.code)});
+  if(r.ok){ opened={}; r.lanterns.forEach(l=>opened[l.id]=l); return opened; }
+  if(r.error==="badkey"){ const mine=store("ls-mine")||{}; delete mine[sky.code]; store("ls-mine",mine); refreshOwnerUi(); }
+  return null;
+}
+async function openLantern(l){
+  const m=$("mLantern"); $("lPreview").innerHTML=lanternSVG(l.shape,l.color,"p"+l.id); $("lPreview").style.setProperty("--glow",(LCOLORS[l.color]||LCOLORS.amber).a);
+  $("mLanternT").textContent="A lantern from "+l.from; const body=$("lBody"); body.innerHTML="";
+  const p=t=>{ const e=document.createElement("p"); e.style.textAlign="center"; e.textContent=t; body.append(e); };
+  if(!isOpen()){ p(isOwner()?"This message opens at midnight on January 1. Come back when the countdown ends.":"Sealed until midnight on January 1. Only the owner of this sky can read it."); }
+  else if(!isOwner()){ p("Only the owner of this sky can read this message."); }
+  else { p("Opening..."); open(m); const all=await ensureOpened(); body.innerHTML="";
+    if(!all||!all[l.id]){ p("We couldn't open this lantern. Check your private code and try again."); return; }
+    const d=document.createElement("div"); d.className="letter"; d.textContent=all[l.id].message; const f=document.createElement("span"); f.className="from"; f.textContent="From "+l.from; d.append(f); body.append(d);
+    document.querySelectorAll(".lantern").forEach(el=>{ if(el.dataset.id===l.id) el.classList.add("opened"); });
+    burst(innerWidth/2,innerHeight*.3,false); return; }
+  open(m);
+}
+$("listBtn").onclick=async()=>{ const box=$("listBody"); box.innerHTML="<p>Opening...</p>"; open($("mList")); const all=await ensureOpened(); box.innerHTML="";
+  if(!all){ box.innerHTML="<p>We couldn't open your lanterns. Check your private code.</p>"; return; }
+  lanterns.forEach(l=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML=lanternSVG(l.shape,l.color,"li"+l.id); const s=document.createElement("span"); s.innerHTML="<b></b><br><small></small>"; s.querySelector("b").textContent=l.from; s.querySelector("small").textContent=(all[l.id]?.message||"").slice(0,70)+"..."; b.append(s); b.onclick=()=>{ close($("mList")); openLantern(l); }; box.append(b); }); };
+
+/* Send a lantern */
+let draft={color:"amber",shape:"classic"};
+function renderSend(){
+  const prev=()=>{ $("sendPreview").innerHTML=lanternSVG(draft.shape,draft.color,"sp"); $("sendPreview").style.setProperty("--glow",LCOLORS[draft.color].a); };
+  chips("cLColor",LCOLORS,draft.color,k=>{draft.color=k;prev();},(k,v)=>`<span class="sw" style="background:radial-gradient(${v.a},${v.b})"></span>`);
+  chips("cLShape",LSHAPES,draft.shape,k=>{draft.shape=k;prev();},k=>lanternSVG(k,draft.color,"sh"+k));
+  prev();
+}
+$("sMsg").oninput=e=>$("sLeft").textContent=1000-e.target.value.length;
+$("sendBtn").onclick=()=>{ if(lanterns.length>=MAX_LANTERNS){ toast("This sky is full of lanterns already"); return; } $("sendErr").textContent=""; renderSend(); open($("mSend")); setTimeout(()=>$("sFrom").focus(),50); };
+$("sGo").onclick=async()=>{
+  const from=$("sFrom").value.trim(), message=$("sMsg").value.trim(), err=$("sendErr"); err.textContent="";
+  if($("sWeb").value) return;
+  if(!from){ err.textContent="Please add your name so they know who it's from."; return; }
+  if(message.length<2){ err.textContent="Please write a message first."; return; }
+  const btn=$("sGo"); btn.disabled=true;
+  try{ const r=await api("add",{code:sky.code,from,message,color:draft.color,shape:draft.shape});
+    if(!r.ok){ err.textContent=r.error==="full"?"This sky is full of lanterns already.":r.error==="slow"?"Lots of lanterns are going up right now. Please try again in a minute.":"We couldn't send your lantern. Please try again."; btn.disabled=false; return; }
+    close($("mSend")); $("sMsg").value=""; $("sLeft").textContent="1000";
+    lanterns.push(r.lantern); $("lanterns").append(lanternEl(r.lantern,true)); refreshOwnerUi();
+    toast("Your lantern is in the sky"); setTimeout(()=>burst(innerWidth/2,innerHeight*.35,false),2600);
+  }catch(e){ err.textContent="We couldn't send your lantern. Please check your connection."; }
+  btn.disabled=false;
+};
+
+/* Owner */
+$("ownerBtn").onclick=()=>{ $("ownerErr").textContent=""; $("oKey").value=""; open($("mOwner")); setTimeout(()=>$("oKey").focus(),50); };
+$("oGo").onclick=async()=>{ const key=fmtKey(normKey($("oKey").value)); const r=await api("verify",{code:sky.code,key}).catch(()=>({ok:false}));
+  if(!r.ok){ $("ownerErr").textContent="That code doesn't match this sky."; return; }
+  const mine=store("ls-mine")||{}; mine[sky.code]=key; store("ls-mine",mine); close($("mOwner")); opened=null; refreshOwnerUi(); tick(); toast("Welcome back to your sky"); };
+$("editBtn").onclick=()=>{ editing={code:sky.code,key:ownerKeyFor(sky.code)}; cfg=Object.assign(defaultCfg(),sky.config); $("builderTitle").textContent="Edit your sky"; $("saveBtn").textContent="Save changes"; show("builder"); renderBuilder(); };
+$("shareSkyBtn").onclick=()=>showCreated(sky.code,ownerKeyFor(sky.code),sky.name);
+$("previewMidnight").onclick=()=>{ window.__previewMidnight=true; opened=null; celebrated=false; tick(); refreshOwnerUi(); toast("Previewing midnight"); };
+
+/* Find */
+$("findBtn").onclick=()=>{ $("findErr").textContent=""; open($("mFind")); setTimeout(()=>$("fCode").focus(),50); };
+$("fGo").onclick=()=>{ const c=normCode($("fCode").value); if(c.length<4){ $("findErr").textContent="Please enter the sky's code or link."; return; } close($("mFind")); go("?s="+c); };
+
+/* ===== Modals & routing ===== */
+function open(m){ m.classList.add("on"); }
+function close(m){ m.classList.remove("on"); }
+document.querySelectorAll(".modal").forEach(m=>{ m.addEventListener("click",e=>{ if(e.target===m||e.target.hasAttribute("data-close")) close(m); }); });
+addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll(".modal.on").forEach(close); });
+function show(id){ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===id)); $("lanterns").style.display=id==="sky"?"":"none"; scrollTo(0,0); }
+let curQ=null;
+function go(q){ curQ=q; try{ history.pushState(null,"",location.pathname+q); }catch(e){} route(); }
+function route(){
+  clearInterval(timer); sky=null; fwAuto=0;
+  const code=normCode(new URLSearchParams(curQ!==null?curQ:location.search).get("s")||"");
+  if(code) return loadSky(code);
+  applyScene(defaultCfg()); show("home");
+}
+$("homeLink").onclick=()=>go("");
+$("startBtn").onclick=()=>{ editing=null; cfg=defaultCfg(); $("builderTitle").textContent="Design your sky"; $("saveBtn").textContent="Create my sky"; show("builder"); renderBuilder(); };
+$("demoBtn").onclick=()=>{ const mine=store("ls-mine")||{}; mine.DEMO27="DEMO-DEMO-27"; store("ls-mine",mine); go("?s=DEMO27"); };
+addEventListener("popstate",()=>{ curQ=null; route(); });
+if(DEMO){ $("demoBtn").hidden=false; $("demoNote").hidden=false; }
+
+resize(); requestAnimationFrame(frame); route();
+</script>
+</body>
+</html>
