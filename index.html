@@ -581,12 +581,12 @@ function codeCard(code,key,name,link){
 let sky=null, lanterns=[], opened=null, timer=null, serverSkew=0, celebrated=false;
 const ownerKeyFor=code=>(store("ls-mine")||{})[code]||null;
 async function loadSky(code){
-  show("sky"); $("skyName").textContent="Loading..."; $("lanterns").innerHTML="";
+  show("sky"); $("skyName").textContent="Loading..."; $("lanterns").innerHTML=""; $("beforeBox").hidden=true; $("afterBox").hidden=true; document.querySelector(".skybar").hidden=true; $("skyCount").hidden=true;
   let r; try{ r=await api("get",{code}); }catch(e){ $("skyName").textContent="We couldn't load this sky. Please refresh."; return; }
   if(!r.ok){ $("skyName").textContent="We couldn't find that sky."; $("sendBtn").hidden=true; $("ownerBtn").hidden=true; return; }
   sky=r.sky; lanterns=r.lanterns||[]; opened=null; celebrated=false; serverSkew=(r.now||Date.now())-Date.now();
   applyScene(sky.config); $("skyName").textContent=sky.name; document.title=sky.name+" · Lantern Sky 2027";
-  $("sendBtn").hidden=false; drawLanterns(); refreshOwnerUi(); tick(); clearInterval(timer); timer=setInterval(tick,1000);
+  $("sendBtn").hidden=false; document.querySelector(".skybar").hidden=false; $("skyCount").hidden=false; drawLanterns(); refreshOwnerUi(); tick(); clearInterval(timer); timer=setInterval(tick,1000);
 }
 function isOwner(){ return !!(sky && ownerKeyFor(sky.code)); }
 function isOpen(){ return window.__previewMidnight || (Date.now()+serverSkew)>=sky.unlockAt; }
@@ -659,8 +659,8 @@ $("sendBtn").onclick=()=>{ if(lanterns.length>=MAX_LANTERNS){ toast("This sky is
 $("sGo").onclick=async()=>{
   const from=$("sFrom").value.trim(), message=$("sMsg").value.trim(), err=$("sendErr"); err.textContent="";
   if($("sWeb").value) return;
-  if(!from){ err.textContent="Please add your name so they know who it's from."; return; }
-  if(message.length<2){ err.textContent="Please write a message first."; return; }
+  if(!from){ err.textContent="Please add your name so they know who it's from."; err.scrollIntoView({block:"nearest"}); return; }
+  if(message.length<2){ err.textContent="Please write a message first."; err.scrollIntoView({block:"nearest"}); return; }
   const btn=$("sGo"); btn.disabled=true;
   try{ const r=await api("add",{code:sky.code,from,message,color:draft.color,shape:draft.shape});
     if(!r.ok){ err.textContent=r.error==="full"?"This sky is full of lanterns already.":r.error==="slow"?"Lots of lanterns are going up right now. Please try again in a minute.":"We couldn't send your lantern. Please try again."; btn.disabled=false; return; }
